@@ -10,13 +10,13 @@ output "instance_id" {
 }
 
 output "kubeconfig_command" {
-  description = "Writes ./kubeconfig. It names https://127.0.0.1:6443: run port_forward_command first."
-  value       = "aws ssm get-parameter --region ${var.region} --name ${aws_ssm_parameter.kubeconfig.name} --with-decryption --query Parameter.Value --output text > kubeconfig && chmod 600 kubeconfig"
+  description = "Writes ./kubeconfig, pointed at https://127.0.0.1:<local_api_port>: run port_forward_command first."
+  value       = "aws ssm get-parameter --region ${var.region} --name ${aws_ssm_parameter.kubeconfig.name} --with-decryption --query Parameter.Value --output text > kubeconfig && chmod 600 kubeconfig && kubectl --kubeconfig kubeconfig config set-cluster default --server=https://127.0.0.1:${var.local_api_port} >/dev/null"
 }
 
 output "port_forward_command" {
-  description = "Forwards localhost:6443 to the k3s API. Leave it running in its own terminal."
-  value       = "aws ssm start-session --region ${var.region} --target ${aws_instance.hotdata.id} --document-name AWS-StartPortForwardingSession --parameters '{\"portNumber\":[\"6443\"],\"localPortNumber\":[\"6443\"]}'"
+  description = "Forwards localhost:<local_api_port> to the k3s API. Leave it running in its own terminal."
+  value       = "aws ssm start-session --region ${var.region} --target ${aws_instance.hotdata.id} --document-name AWS-StartPortForwardingSession --parameters '{\"portNumber\":[\"6443\"],\"localPortNumber\":[\"${var.local_api_port}\"]}'"
 }
 
 output "shell_command" {

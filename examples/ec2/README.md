@@ -63,9 +63,18 @@ export KUBECONFIG=$PWD/kubeconfig
 kubectl get nodes
 ```
 
-You should see one node with status `Ready`. If kubectl reports an invalid
-kubeconfig, the instance is still installing Kubernetes. Wait a minute and run
-the `eval` line again.
+You should see one node with status `Ready`.
+
+If something goes wrong:
+
+- **"error loading config file"** or an invalid kubeconfig: the instance is
+  still installing Kubernetes. Wait a minute and run the `eval` lines again.
+- **"connection refused" on `127.0.0.1:6443`**: the tunnel is not up. Start
+  it, or start it again, in the other terminal. The tunnel also closes when
+  the instance reboots; reopen it afterwards.
+- **Port 6443 is taken**, for example by Docker Desktop's Kubernetes: pick
+  another local port with `terraform apply -var local_api_port=16443`, then
+  run both `eval` commands again. They use the new port.
 
 ### 3. Install Hotdata
 
@@ -103,6 +112,7 @@ Set a variable with `-var name=value` on `terraform apply`, or in a
 | `name` | `hotdata-test` | Prefix for every resource's name |
 | `instance_type` | `m8gd.2xlarge` | The instance type. It must have a local NVMe disk; see [Instance type](../../README.md#instance-type) |
 | `postgres` | `rds` | `bundled` runs PostgreSQL inside the cluster instead of on RDS. See below |
+| `local_api_port` | `6443` | The port on your machine for the tunnel to the cluster's API |
 | `k3s_version` | `v1.36.5+k3s1` | The k3s release; Kubernetes 1.35 or later |
 | `bucket_force_destroy` | `true` | `false` keeps the bucket when you run `terraform destroy` |
 | `cache_budget_gib` | sized from the disk | GiB of data Hotdata caches on the instance's local disk. 230 on `m8gd.2xlarge` |

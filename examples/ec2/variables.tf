@@ -54,6 +54,16 @@ variable "k3s_version" {
   }
 }
 
+variable "local_api_port" {
+  description = "The port on your machine that port_forward_command forwards to the cluster's API, and that kubeconfig_command points kubectl at. Change it if 6443 is taken, for example by a local Kubernetes such as Docker Desktop's."
+  type        = number
+  default     = 6443
+  validation {
+    condition     = var.local_api_port >= 1024 && var.local_api_port <= 65535 && floor(var.local_api_port) == var.local_api_port
+    error_message = "local_api_port: a whole number from 1024 to 65535."
+  }
+}
+
 # --- bucket -----------------------------------------------------------------
 
 variable "bucket_name" {

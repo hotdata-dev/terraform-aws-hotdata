@@ -73,3 +73,23 @@ run "new_instance_type" {
     error_message = "a new instance_type did not replace the instance"
   }
 }
+
+# The tunnel's local port is a setting (6443 clashes with a local Kubernetes),
+# and the kubeconfig must point at the same port.
+run "local_api_port" {
+  command = apply
+
+  variables {
+    local_api_port = 16443
+  }
+
+  assert {
+    condition     = strcontains(output.port_forward_command, "\"localPortNumber\":[\"16443\"]") && strcontains(output.port_forward_command, "\"portNumber\":[\"6443\"]")
+    error_message = "port_forward_command must forward local port 16443 to the instance's 6443"
+  }
+
+  assert {
+    condition     = strcontains(output.kubeconfig_command, "https://127.0.0.1:16443")
+    error_message = "kubeconfig_command must point the kubeconfig at local port 16443"
+  }
+}
