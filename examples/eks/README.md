@@ -75,7 +75,8 @@ Uninstall Hotdata and delete its namespace before `terraform destroy`.
 Kubernetes created Hotdata's disks, so Terraform alone would leave them behind,
 still billed. The disks are deleted a little after the namespace, so the
 `wait` line holds until they are gone; `terraform destroy` would otherwise
-remove the driver that deletes them. The commands name this cluster's
+remove the driver that deletes them. It waits for every volume in the cluster,
+which is safe because this cluster holds only Hotdata's. The commands name this cluster's
 context, so they act on it even if kubectl now points at another cluster. The `kubeconfig_cleanup_command`
 line removes this cluster, and only this one, from your kubectl config.
 `terraform destroy` then deletes the database and the bucket's contents.
