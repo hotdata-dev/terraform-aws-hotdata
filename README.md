@@ -52,16 +52,10 @@ The EC2 variant also needs the AWS CLI's
 
 ## Tear down
 
-On EKS, uninstall Hotdata first, then destroy:
-
-```bash
-helm -n hotdata uninstall hotdata-core
-kubectl delete namespace hotdata
-terraform destroy
-```
-
-Deleting the namespace deletes Hotdata's disks. Kubernetes created them, not
-Terraform, so `terraform destroy` alone would leave them behind, still billed.
+On EKS, follow [Tear down](examples/eks/README.md#tear-down) in the EKS
+README: it uninstalls Hotdata and deletes its namespace first. Deleting the
+namespace deletes Hotdata's disks. Kubernetes created them, not Terraform, so
+`terraform destroy` alone would leave them behind, still billed.
 
 On EC2, `terraform destroy` is enough.
 
@@ -117,8 +111,8 @@ Both variants:
 | `postgres_host`, `postgres_port`, `postgres_database`, `postgres_user` | The database's address and login |
 | `bucket`, `region` | The S3 bucket and its region |
 
-The EKS variant adds `cluster_name`, `irsa_role_arn`, `namespace` and
-`release_name`. The EC2 variant adds `instance_id`, `port_forward_command`,
+The EKS variant adds `cluster_name`, `irsa_role_arn`, `namespace`,
+`release_name`, `kubeconfig_context` and `kubeconfig_cleanup_command`. The EC2 variant adds `instance_id`, `port_forward_command`,
 `shell_command`, `storage_access_key_id` and `storage_secret_access_key`
 (secret).
 

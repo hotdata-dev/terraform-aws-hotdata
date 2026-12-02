@@ -14,6 +14,19 @@ output "kubeconfig_command" {
   value       = "aws eks update-kubeconfig --region ${var.region} --name ${module.eks.cluster_name}"
 }
 
+output "kubeconfig_context" {
+  description = "The kubectl context kubeconfig_command creates: aws eks update-kubeconfig names it after the cluster's ARN. Pass it to kubectl --context and helm --kube-context to act on this cluster whatever context is current."
+  value       = module.eks.cluster_arn
+}
+
+output "kubeconfig_cleanup_command" {
+  description = "Removes this cluster's context, cluster and user from your kubeconfig: the entries kubeconfig_command added, which aws eks update-kubeconfig names after the cluster's ARN. Run it before terraform destroy."
+  value = join(" && ", [
+    for kind in ["context", "cluster", "user"] :
+    "kubectl config delete-${kind} ${module.eks.cluster_arn}"
+  ])
+}
+
 output "namespace" {
   value = var.namespace
 }

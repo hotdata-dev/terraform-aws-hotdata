@@ -63,17 +63,19 @@ outputs.
 ## Tear down
 
 ```bash
-helm -n hotdata uninstall hotdata-core
-kubectl delete namespace hotdata
-kubectl config delete-context "$(kubectl config current-context)"
+context=$(terraform output -raw kubeconfig_context)
+helm --kube-context "$context" -n hotdata uninstall hotdata-core
+kubectl --context "$context" delete namespace hotdata
+eval "$(terraform output -raw kubeconfig_cleanup_command)"
 terraform destroy
 ```
 
 Uninstall Hotdata and delete its namespace before `terraform destroy`.
 Kubernetes created Hotdata's disks, so Terraform alone would leave them behind,
-still billed. The `delete-context` line removes the cluster from your
-kubectl config. `terraform destroy` then deletes the database and the
-bucket's contents.
+still billed. The commands name this cluster's context, so they act on it even
+if kubectl now points at another cluster. The `kubeconfig_cleanup_command`
+line removes this cluster, and only this one, from your kubectl config.
+`terraform destroy` then deletes the database and the bucket's contents.
 
 ## Reference
 
@@ -107,4 +109,6 @@ See [Outputs](../../README.md#outputs). This variant's own:
 |---|---|
 | `irsa_role_arn` | The IAM role Hotdata uses for the bucket |
 | `cluster_name` | The EKS cluster's name |
+| `kubeconfig_context` | This cluster's kubectl context |
+| `kubeconfig_cleanup_command` | Removes this cluster from your kubectl config |
 | `namespace`, `release_name` | The values the IAM role trusts |
