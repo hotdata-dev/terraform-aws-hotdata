@@ -280,7 +280,7 @@ resource "random_password" "postgres" {
 
 resource "aws_security_group" "postgres" {
   name        = "${var.name}-postgres"
-  description = "Postgres from the cluster's nodes"
+  description = "Postgres from the cluster nodes"
   vpc_id      = module.vpc.vpc_id
   tags        = { Name = "${var.name}-postgres" }
 }

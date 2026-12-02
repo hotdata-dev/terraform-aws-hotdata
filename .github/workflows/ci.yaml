@@ -48,7 +48,12 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Shell scripts
-        run: shellcheck tests/values.sh examples/ec2/host/*.sh
+        run: shellcheck tests/*.sh examples/ec2/host/*.sh
+
+      # EC2 refuses some characters in security group descriptions, and only
+      # at apply time.
+      - name: Security group descriptions
+        run: tests/sg-descriptions.sh
 
       # helm_values must match what the Custom Deployment page writes for the
       # same setup (see tests/values.sh).

@@ -137,4 +137,4 @@ replace resources.
 |---|---|
 | `examples/eks/`, `examples/ec2/` | The two variants. Run Terraform in one of them. |
 | `modules/helm-values/` | Writes the `helm_values` output |
-| `tests/` | `tests/values.sh` checks `modules/helm-values` against `tests/fixtures/`. It needs only `terraform` and creates nothing. |
+| `tests/` | `tests/values.sh` checks `modules/helm-values` against `tests/fixtures/`; `tests/sg-descriptions.sh` checks the security group descriptions. Neither creates anything. |
