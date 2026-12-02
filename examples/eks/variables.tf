@@ -45,7 +45,7 @@ variable "vpc_cidr" {
 }
 
 variable "node_instance_type" {
-  description = "Node instance type. It must have instance-store NVMe, which holds the read cache (plan fails otherwise). m8gd is the family Hotdata's own nodes use; the 2xlarge (8 vCPU, 32 GiB, 474 GB NVMe) fits the engine (up to 8 GiB), the read cache sidecar (up to 6 GiB, 13 GiB of disk), Redis and the add-ons. Graviton (g) types get the arm64 node image."
+  description = "Node instance type. It must have instance-store NVMe, which holds the read cache (plan fails otherwise). m8gd is the family Hotdata's own nodes use; the 2xlarge (8 vCPU, 32 GiB, 474 GB NVMe) fits the engine (up to 8 GiB), the read cache sidecar (up to 6 GiB of memory, and most of the NVMe: 230 GiB by default, see cache_budget_gib), Redis and the add-ons. Graviton (g) types get the arm64 node image."
   type        = string
   default     = "m8gd.2xlarge"
 }

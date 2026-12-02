@@ -29,7 +29,7 @@ variable "vpc_cidr" {
 # --- the instance -----------------------------------------------------------
 
 variable "instance_type" {
-  description = "Must have instance-store NVMe, which holds k3s, pod ephemeral storage (the read cache) and the chart's volumes; plan fails otherwise. m8gd is the family Hotdata's own nodes use; the 2xlarge (8 vCPU, 32 GiB, 474 GB NVMe) fits the engine (up to 8 GiB), the read cache sidecar (up to 6 GiB, 13 GiB of disk), Redis and k3s. Graviton (g) types get the arm64 image."
+  description = "Must have instance-store NVMe, which holds k3s, pod ephemeral storage (the read cache) and the chart's volumes; plan fails otherwise. m8gd is the family Hotdata's own nodes use; the 2xlarge (8 vCPU, 32 GiB, 474 GB NVMe) fits the engine (up to 8 GiB), the read cache sidecar (up to 6 GiB of memory, and most of the NVMe: 230 GiB by default, see cache_budget_gib), Redis and k3s. Graviton (g) types get the arm64 image."
   type        = string
   default     = "m8gd.2xlarge"
 }
