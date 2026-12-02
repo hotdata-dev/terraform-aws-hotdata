@@ -53,7 +53,17 @@ kubelet-arg:
   - root-dir=/mnt/nvme/kubelet
 CONF
 curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="$K3S_VERSION" sh -
-until k3s kubectl get nodes 2>/dev/null | grep -q ' Ready'; do sleep 2; done
+# Fail loudly into this log if k3s never comes up, rather than wait forever.
+deadline=$((SECONDS + 600))
+until k3s kubectl get nodes 2>/dev/null | grep -q ' Ready'; do
+  if ((SECONDS > deadline)); then
+    echo "ERROR: k3s did not report a Ready node within 10 minutes" >&2
+    systemctl status k3s --no-pager || true
+    journalctl -u k3s --no-pager -n 100 || true
+    exit 1
+  fi
+  sleep 2
+done
 
 # The kubeconfig names https://127.0.0.1:6443, which is where an SSM port
 # forward puts the API on your machine.
