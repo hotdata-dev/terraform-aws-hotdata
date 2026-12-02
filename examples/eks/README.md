@@ -65,13 +65,15 @@ outputs.
 ```bash
 helm -n hotdata uninstall hotdata-core
 kubectl delete namespace hotdata
+kubectl config delete-context "$(kubectl config current-context)"
 terraform destroy
 ```
 
 Uninstall Hotdata and delete its namespace before `terraform destroy`.
 Kubernetes created Hotdata's disks, so Terraform alone would leave them behind,
-still billed. `terraform destroy` then deletes the database and the bucket's
-contents.
+still billed. The `delete-context` line removes the cluster from your
+kubectl config. `terraform destroy` then deletes the database and the
+bucket's contents.
 
 ## Reference
 
