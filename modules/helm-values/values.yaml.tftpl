@@ -1,0 +1,54 @@
+# hotdata-core values. Secrets are not in this file: create the ones it
+# names (${secrets}) before helm install.
+image:
+  pullSecrets: [hotdata-registry]
+
+runtimedb:
+  auth:
+    allowUnauthenticated: true
+%{ if cache_budget_gib != 12 ~}
+  inertia:
+    budget: '${cache_budget_gib}GiB'
+    cacheSizeLimit: '${cache_limit_gib}Gi'
+    resources:
+      requests:
+        ephemeral-storage: '${cache_limit_gib}Gi'
+%{ endif ~}
+
+%{ if storage_credentials == "irsa" ~}
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: ${q.role_arn}
+
+%{ endif ~}
+%{ if postgres_mode == "external" ~}
+postgres:
+  mode: external
+  external:
+    host: ${q.postgres_host}
+    port: ${postgres_port}
+    database: ${q.postgres_database}
+    user: ${q.postgres_user}
+    existingSecret: hotdata-postgres
+    existingSecretKey: password
+    sslMode: require
+%{ else ~}
+postgres:
+  mode: bundled
+%{ endif ~}
+
+redis:
+  mode: bundled
+
+storage:
+  mode: external
+  bucket: ${q.bucket}
+  region: ${q.region}
+  external:
+%{ if storage_credentials == "irsa" ~}
+    useIrsa: true
+%{ else ~}
+    existingSecret: hotdata-storage
+    existingSecretAccessKeyKey: accessKey
+    existingSecretSecretKeyKey: secretKey
+%{ endif ~}

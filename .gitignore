@@ -1,0 +1,12 @@
+.terraform/
+# Editor settings
+.idea/
+.vscode/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+# The rendered chart values and any license file a reader drops here.
+values.yaml
+*.license
+kubeconfig

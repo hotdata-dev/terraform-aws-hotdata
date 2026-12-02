@@ -1,0 +1,16 @@
+#cloud-config
+write_files:
+  - path: /etc/hotdata-test/env
+    permissions: "0644"
+    content: |
+%{ for k, v in env ~}
+      ${k}=${v}
+%{ endfor ~}
+%{ for name, body in files ~}
+  - path: /opt/hotdata-test/${name}
+    permissions: "0755"
+    content: |
+      ${indent(6, body)}
+%{ endfor ~}
+runcmd:
+  - [bash, -c, "/opt/hotdata-test/setup.sh > /var/log/hotdata-test-setup.log 2>&1"]
