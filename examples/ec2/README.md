@@ -128,7 +128,8 @@ terraform apply -replace=aws_instance.hotdata
 
 `terraform apply` never replaces the instance on its own, even when a newer
 Ubuntu image comes out or you change `k3s_version`. Use the same command to
-move to them. It starts a new, empty cluster.
+move to them. It starts a new, empty cluster. Changing `instance_type` also
+replaces the instance, and starts a new, empty cluster.
 
 ### Outputs
 

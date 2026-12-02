@@ -51,3 +51,25 @@ run "newer_image_and_user_data" {
     error_message = "a routine apply replaced the instance (new AMI), which erases the cluster on its NVMe"
   }
 }
+
+# A new instance type must replace the instance, not resize it in place: the
+# provider resizes with a stop/start, which clears the NVMe, and the kept
+# (ignored) AMI may be for the other architecture. A replacement takes the
+# current image.
+run "new_instance_type" {
+  command = apply
+
+  variables {
+    instance_type = "m8gd.4xlarge"
+  }
+
+  override_data {
+    target = data.aws_ssm_parameter.ubuntu
+    values = { value = "ami-00000000000000002" }
+  }
+
+  assert {
+    condition     = nonsensitive(aws_instance.hotdata.ami) == "ami-00000000000000002"
+    error_message = "a new instance_type did not replace the instance"
+  }
+}

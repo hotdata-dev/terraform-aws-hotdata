@@ -279,6 +279,12 @@ resource "aws_ssm_parameter" "kubeconfig" {
 
 # --- the instance -----------------------------------------------------------
 
+# Holds the instance type, so a change to it replaces the instance (see its
+# lifecycle block).
+resource "terraform_data" "instance_type" {
+  input = var.instance_type
+}
+
 resource "aws_instance" "hotdata" {
   ami                         = data.aws_ssm_parameter.ubuntu.value
   instance_type               = var.instance_type
@@ -322,9 +328,12 @@ resource "aws_instance" "hotdata" {
   # never replace the instance (a new Ubuntu image under the stable/current
   # parameter would) or stop and start it (a changed user_data would), which
   # clears the NVMe. Take a new image or k3s version on purpose, with
-  # `terraform apply -replace=aws_instance.hotdata`.
+  # `terraform apply -replace=aws_instance.hotdata`. A new instance type
+  # replaces the instance rather than resizing it, which would stop and start
+  # it, and keep an image that may be for the other architecture.
   lifecycle {
-    ignore_changes = [ami, user_data_base64]
+    ignore_changes       = [ami, user_data_base64]
+    replace_triggered_by = [terraform_data.instance_type]
   }
 
   tags = { Name = var.name }
