@@ -53,8 +53,8 @@ The EC2 variant also needs the AWS CLI's
 ## Tear down
 
 On EKS, follow [Tear down](examples/eks/README.md#tear-down) in the EKS
-README: it uninstalls Hotdata and deletes its namespace first. Deleting the
-namespace deletes Hotdata's disks. Kubernetes created them, not Terraform, so
+README: it uninstalls Hotdata, deletes its namespace and waits for Hotdata's
+disks to be deleted first. Kubernetes created them, not Terraform, so
 `terraform destroy` alone would leave them behind, still billed.
 
 On EC2, `terraform destroy` is enough.
