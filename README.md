@@ -75,7 +75,7 @@ provider "aws" {
 }
 
 module "hotdata" {
-  source = "github.com/hotdata-dev/terraform-aws-hotdata//modules/eks?ref=v1.0.0"
+  source = "github.com/hotdata-dev/terraform-aws-hotdata//modules/eks?ref=v1.0.1"
 
   region = "us-east-1"
 }
@@ -98,7 +98,7 @@ provider "aws" {
 }
 
 module "hotdata" {
-  source = "github.com/hotdata-dev/terraform-aws-hotdata//modules/ec2?ref=v1.0.0"
+  source = "github.com/hotdata-dev/terraform-aws-hotdata//modules/ec2?ref=v1.0.1"
 
   region = "us-east-1"
 }
