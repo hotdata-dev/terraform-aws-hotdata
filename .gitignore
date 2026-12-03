@@ -1,4 +1,6 @@
 .terraform/
+# Modules leave provider versions to the caller.
+modules/*/.terraform.lock.hcl
 # Editor settings
 .idea/
 .vscode/

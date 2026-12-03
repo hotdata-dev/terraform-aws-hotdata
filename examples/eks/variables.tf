@@ -15,7 +15,7 @@ variable "region" {
 }
 
 variable "tags" {
-  description = "Extra tags for every resource."
+  description = "Extra tags for every resource, through the provider's default_tags."
   type        = map(string)
   default     = {}
 }

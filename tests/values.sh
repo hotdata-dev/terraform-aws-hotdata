@@ -46,8 +46,8 @@ for vars in "$here"/fixtures/*.vars.json; do
 done
 
 # Both stacks must print the module's output, not values of their own.
-for stack in examples/eks examples/ec2; do
-  if ! grep -qF 'source = "../../modules/helm-values"' "$here/../$stack/outputs.tf" ||
+for stack in modules/eks modules/ec2; do
+  if ! grep -qF 'source = "../helm-values"' "$here/../$stack/outputs.tf" ||
     ! grep -qF 'value       = module.helm_values.yaml' "$here/../$stack/outputs.tf"; then
     echo "FAIL $stack/outputs.tf: helm_values must be module.helm_values.yaml" >&2
     fail=1
