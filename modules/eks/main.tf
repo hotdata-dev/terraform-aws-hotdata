@@ -13,7 +13,8 @@ data "aws_caller_identity" "current" {}
 
 # var.region names the S3 endpoint's service and goes into the commands and
 # the values, while the provider decides where resources are created. Stop
-# at plan if they differ.
+# at plan if they differ. Nothing reads it: the postcondition is its job.
+# tflint-ignore: terraform_unused_declarations
 data "aws_region" "current" {
   lifecycle {
     postcondition {
