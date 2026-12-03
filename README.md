@@ -64,8 +64,8 @@ On EC2, `terraform destroy` is enough.
 ## Use it as a module
 
 Each example calls a module in `modules/`. To use one from your own
-Terraform, call it with a git source and supply the AWS provider. Pass the
-provider's region as `region`.
+Terraform, call it with a git source and supply the AWS provider. `region`
+must match the provider's region; `terraform plan` fails if it does not.
 
 EKS:
 
