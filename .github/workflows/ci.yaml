@@ -27,9 +27,9 @@ jobs:
       - name: Format
         run: terraform fmt -check -recursive
 
-      - name: Validate and test the examples
+      - name: Validate and test the modules and examples
         run: |
-          for d in examples/*/; do
+          for d in modules/*/ examples/*/; do
             echo "== $d"
             terraform -chdir="$d" init -backend=false -input=false >/dev/null
             terraform -chdir="$d" validate
@@ -40,7 +40,7 @@ jobs:
       - name: Lint
         run: |
           tflint --init --config="$PWD/.tflint.hcl"
-          for d in examples/eks examples/ec2 modules/helm-values; do
+          for d in modules/*/ examples/*/; do
             echo "== $d"
             tflint --chdir="$d" --config="$PWD/.tflint.hcl" --call-module-type=none
           done
@@ -48,7 +48,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Shell scripts
-        run: shellcheck tests/*.sh examples/ec2/host/*.sh
+        run: shellcheck tests/*.sh modules/ec2/host/*.sh
 
       # EC2 refuses some characters in security group descriptions, and only
       # at apply time.
@@ -59,3 +59,8 @@ jobs:
       # same setup (see tests/values.sh).
       - name: Values fixtures
         run: tests/values.sh
+
+      # The Custom Deployment page runs `terraform output -raw <name>` in
+      # examples/<variant>, so each example re-exports every module output.
+      - name: Example outputs
+        run: tests/outputs.sh

@@ -133,7 +133,7 @@ that disk; stopping the instance clears it. If the instance was stopped,
 replace it:
 
 ```bash
-terraform apply -replace=aws_instance.hotdata
+terraform apply -replace=module.hotdata.aws_instance.hotdata
 ```
 
 `terraform apply` never replaces the instance on its own, even when a newer

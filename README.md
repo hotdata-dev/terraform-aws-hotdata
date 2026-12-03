@@ -61,6 +61,84 @@ On EC2, `terraform destroy` is enough.
 
 `terraform destroy` deletes the database and the bucket's contents.
 
+## Use it as a module
+
+Each example calls a module in `modules/`. To use one from your own
+Terraform, call it with a git source and supply the AWS provider. Pass the
+provider's region as `region`.
+
+EKS:
+
+```hcl
+provider "aws" {
+  region = "us-east-1"
+}
+
+module "hotdata" {
+  source = "github.com/hotdata-dev/terraform-aws-hotdata//modules/eks?ref=v1.0.0"
+
+  region = "us-east-1"
+}
+
+output "helm_values" {
+  value = module.hotdata.helm_values
+}
+
+output "postgres_password" {
+  value     = module.hotdata.postgres_password
+  sensitive = true
+}
+```
+
+EC2:
+
+```hcl
+provider "aws" {
+  region = "us-east-1"
+}
+
+module "hotdata" {
+  source = "github.com/hotdata-dev/terraform-aws-hotdata//modules/ec2?ref=v1.0.0"
+
+  region = "us-east-1"
+}
+
+output "helm_values" {
+  value = module.hotdata.helm_values
+}
+
+output "postgres_password" {
+  value     = module.hotdata.postgres_password
+  sensitive = true
+}
+
+output "storage_access_key_id" {
+  value     = module.hotdata.storage_access_key_id
+  sensitive = true
+}
+
+output "storage_secret_access_key" {
+  value     = module.hotdata.storage_secret_access_key
+  sensitive = true
+}
+```
+
+The module takes the example's variables, except `tags`: set `default_tags`
+on your provider instead. It has the example's outputs (see
+[Outputs](#outputs)).
+
+The Custom Deployment page's commands run `terraform output` at your root, so
+re-export what they read under the same names, as above:
+
+| Variant | Outputs |
+|---|---|
+| EKS | `helm_values`, `postgres_password` |
+| EC2 | `helm_values`, `postgres_password`, `storage_access_key_id`, `storage_secret_access_key` |
+
+The example READMEs' commands also read `kubeconfig_command`. On EKS they
+read `kubeconfig_context` and `kubeconfig_cleanup_command`, on EC2
+`port_forward_command`. Re-export those too if you follow them.
+
 ## Reference
 
 ### Instance type
@@ -129,6 +207,7 @@ replace resources.
 
 | Path | Contents |
 |---|---|
-| `examples/eks/`, `examples/ec2/` | The two variants. Run Terraform in one of them. |
+| `examples/eks/`, `examples/ec2/` | Run Terraform in one of them. Each calls its module and re-exports its outputs. |
+| `modules/eks/`, `modules/ec2/` | The two variants, as modules |
 | `modules/helm-values/` | Writes the `helm_values` output |
-| `tests/` | `tests/values.sh` checks `modules/helm-values` against `tests/fixtures/`; `tests/sg-descriptions.sh` checks the security group descriptions. Neither creates anything. |
+| `tests/` | `tests/values.sh` checks `modules/helm-values` against `tests/fixtures/`; `tests/sg-descriptions.sh` checks the security group descriptions; `tests/outputs.sh` checks that each example re-exports its module's outputs. None creates anything. |

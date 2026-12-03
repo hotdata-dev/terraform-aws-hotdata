@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 allowed='^[][a-zA-Z0-9 ._:/()#,@+=&;{}!$*-]*$'
 fail=0
-for f in examples/*/*.tf; do
+for f in modules/*/*.tf; do
   # Descriptions inside aws_security_group* and aws_vpc_security_group_*
   # resources, by brace depth from the resource line.
   while IFS=: read -r line desc; do

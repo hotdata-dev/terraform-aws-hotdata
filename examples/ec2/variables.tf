@@ -15,7 +15,7 @@ variable "region" {
 }
 
 variable "tags" {
-  description = "Extra tags for every resource."
+  description = "Extra tags for every resource, through the provider's default_tags."
   type        = map(string)
   default     = {}
 }
@@ -45,7 +45,7 @@ variable "root_volume_gb" {
 }
 
 variable "k3s_version" {
-  description = "k3s release to install at first boot. The chart refuses to install on Kubernetes older than 1.35. Changing it later does nothing until you replace the instance (terraform apply -replace=aws_instance.hotdata), which starts a new, empty cluster."
+  description = "k3s release to install at first boot. The chart refuses to install on Kubernetes older than 1.35. Changing it later does nothing until you replace the instance (terraform apply -replace=module.hotdata.aws_instance.hotdata), which starts a new, empty cluster."
   type        = string
   default     = "v1.36.5+k3s1"
   validation {
