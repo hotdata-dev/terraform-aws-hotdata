@@ -11,6 +11,18 @@
 
 data "aws_caller_identity" "current" {}
 
+# var.region names the S3 endpoint's service and goes into the commands and
+# the values, while the provider decides where resources are created. Stop
+# at plan if they differ.
+data "aws_region" "current" {
+  lifecycle {
+    postcondition {
+      condition     = self.region == var.region
+      error_message = "region is ${var.region} but the aws provider's region is ${self.region}. Set them the same."
+    }
+  }
+}
+
 data "aws_availability_zones" "available" {
   state = "available"
   filter {

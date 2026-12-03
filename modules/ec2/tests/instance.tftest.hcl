@@ -3,6 +3,9 @@
 # NVMe). Runs against mock providers: nothing is created.
 
 mock_provider "aws" {
+  mock_data "aws_region" {
+    defaults = { region = "us-east-1" }
+  }
   mock_data "aws_caller_identity" {
     defaults = { account_id = "111122223333" }
   }
@@ -92,4 +95,17 @@ run "local_api_port" {
     condition     = strcontains(output.kubeconfig_command, "https://127.0.0.1:16443")
     error_message = "kubeconfig_command must point the kubeconfig at local port 16443"
   }
+}
+
+# var.region builds the S3 endpoint's service name and the commands, so it
+# must be the provider's region. A mismatch fails at plan, before anything
+# is created in the provider's region.
+run "region_differs_from_provider" {
+  command = plan
+
+  variables {
+    region = "us-west-2"
+  }
+
+  expect_failures = [data.aws_region.current]
 }

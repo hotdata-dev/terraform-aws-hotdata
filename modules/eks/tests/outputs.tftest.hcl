@@ -2,6 +2,9 @@
 # outputs: nothing is created, and the EKS and VPC modules are not planned.
 
 mock_provider "aws" {
+  mock_data "aws_region" {
+    defaults = { region = "us-east-1" }
+  }
   mock_data "aws_caller_identity" {
     defaults = { account_id = "111122223333" }
   }
@@ -65,4 +68,17 @@ run "kubeconfig_context" {
     condition     = output.kubeconfig_context == "arn:aws:eks:us-east-1:111122223333:cluster/hotdata-test"
     error_message = "kubeconfig_context must be the context aws eks update-kubeconfig creates: the cluster's ARN"
   }
+}
+
+# var.region builds the S3 endpoint's service name and the commands, so it
+# must be the provider's region. A mismatch fails at plan, before anything
+# is created in the provider's region.
+run "region_differs_from_provider" {
+  command = plan
+
+  variables {
+    region = "us-west-2"
+  }
+
+  expect_failures = [data.aws_region.current]
 }
